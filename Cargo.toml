@@ -1,6 +1,6 @@
 [package]
 name = "robo-slam-core"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Simultaneous Localization and Mapping: occupancy grids, particle filter localization, landmark detection"
 license = "MIT"
@@ -8,5 +8,6 @@ repository = "https://github.com/SuperInstance/slam-core"
 keywords = ["slam", "localization", "mapping", "robotics", "particle-filter"]
 categories = ["science::robotics", "algorithms"]
 readme = "README.md"
+exclude = ["AGENT.md", "CLAUDE.md", "memory/", ".github/"]
 
 [dependencies]

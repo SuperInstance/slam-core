@@ -6,9 +6,15 @@ Simultaneous Localization and Mapping (SLAM) primitives for robotics: occupancy 
 
 - **Occupancy Grid**: Log-odds mapping with ray casting (Bresenham)
 - **Particle Filter**: Monte Carlo localization with low-variance resampling
-- **Landmarks**: Detection from range-bearing scans, data association, landmark DB
+- **Landmarks**: Positions from range-bearing scans (no feature extraction), data association by position, landmark DB
 - **Maps**: 2D map representation, merging, submap coordinate transforms
 - **Poses**: SE(2) pose composition, inversion, odometry, point transforms
+
+These are building blocks. The crate does not run a joint SLAM loop for you.
+
+## Version history
+
+See CHANGELOG.md and crates.io.
 
 ## License
 

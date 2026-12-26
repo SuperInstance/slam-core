@@ -39,23 +39,34 @@ impl Map2D {
 
     /// Find all landmarks within a radius.
     pub fn landmarks_within(&self, x: f64, y: f64, radius: f64) -> Vec<usize> {
-        self.landmarks.iter().enumerate()
+        self.landmarks
+            .iter()
+            .enumerate()
             .filter(|(_, lm)| ((lm.x - x).powi(2) + (lm.y - y).powi(2)).sqrt() < radius)
             .map(|(i, _)| i)
             .collect()
     }
 
-    /// Compute similarity between two maps (landmark matching).
+    /// Fraction of landmarks that pair up, one to one, within `threshold`.
+    /// Pairs are chosen greedily in this map's order.
     pub fn similarity(&self, other: &Map2D, threshold: f64) -> f64 {
         if self.landmarks.is_empty() || other.landmarks.is_empty() {
             return 0.0;
         }
+        let mut used = vec![false; other.landmarks.len()];
         let mut matches = 0;
         for lm in &self.landmarks {
-            if let Some((_, d)) = other.nearest_landmark(lm.x, lm.y) {
-                if d < threshold {
-                    matches += 1;
-                }
+            let nearest = other
+                .landmarks
+                .iter()
+                .enumerate()
+                .filter(|(i, _)| !used[*i])
+                .map(|(i, o)| (i, lm.distance_to(o)))
+                .filter(|&(_, d)| d < threshold)
+                .min_by(|a, b| a.1.total_cmp(&b.1));
+            if let Some((i, _)) = nearest {
+                used[i] = true;
+                matches += 1;
             }
         }
         matches as f64 / self.landmarks.len().max(other.landmarks.len()) as f64
@@ -82,7 +93,11 @@ impl Map2D {
         let mut min_y = f64::INFINITY;
         let mut max_x = f64::NEG_INFINITY;
         let mut max_y = f64::NEG_INFINITY;
-        for lm in &self.landmarks {
+        let finite = |lm: &&Landmark| lm.x.is_finite() && lm.y.is_finite();
+        if !self.landmarks.iter().any(|lm| finite(&lm)) {
+            return self.bounds;
+        }
+        for lm in self.landmarks.iter().filter(finite) {
             min_x = min_x.min(lm.x);
             min_y = min_y.min(lm.y);
             max_x = max_x.max(lm.x);
