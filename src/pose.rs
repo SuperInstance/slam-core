@@ -50,16 +50,13 @@ impl Pose2D {
         ((self.x - other.x).powi(2) + (self.y - other.y).powi(2)).sqrt()
     }
 
-    /// Normalize angle to [-π, π].
+    /// Normalize angle to [-π, π]. NaN for a non-finite angle.
     pub fn normalize_angle(angle: f64) -> f64 {
-        let mut a = angle;
-        while a > std::f64::consts::PI {
-            a -= 2.0 * std::f64::consts::PI;
+        use std::f64::consts::{PI, TAU};
+        if (-PI..=PI).contains(&angle) {
+            return angle;
         }
-        while a < -std::f64::consts::PI {
-            a += 2.0 * std::f64::consts::PI;
-        }
-        a
+        (angle + PI).rem_euclid(TAU) - PI
     }
 
     /// Create from an odometry delta.
