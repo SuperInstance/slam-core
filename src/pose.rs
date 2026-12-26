@@ -15,7 +15,11 @@ impl Pose2D {
 
     /// Identity pose (origin, facing right).
     pub fn identity() -> Self {
-        Self { x: 0.0, y: 0.0, theta: 0.0 }
+        Self {
+            x: 0.0,
+            y: 0.0,
+            theta: 0.0,
+        }
     }
 
     /// Compose two poses: result = self ∘ other.
@@ -49,8 +53,12 @@ impl Pose2D {
     /// Normalize angle to [-π, π].
     pub fn normalize_angle(angle: f64) -> f64 {
         let mut a = angle;
-        while a > std::f64::consts::PI { a -= 2.0 * std::f64::consts::PI; }
-        while a < -std::f64::consts::PI { a += 2.0 * std::f64::consts::PI; }
+        while a > std::f64::consts::PI {
+            a -= 2.0 * std::f64::consts::PI;
+        }
+        while a < -std::f64::consts::PI {
+            a += 2.0 * std::f64::consts::PI;
+        }
         a
     }
 

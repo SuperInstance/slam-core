@@ -52,9 +52,12 @@ impl ParticleFilter {
         let mut particles = Vec::with_capacity(num_particles);
         for i in 0..num_particles {
             // Simple hash-based pseudo-random
-            let h1 = ((i as u64).wrapping_mul(6364136223846793005)).wrapping_add(1442695040888963407);
-            let h2 = ((i as u64 + 7919).wrapping_mul(6364136223846793005)).wrapping_add(1442695040888963407);
-            let h3 = ((i as u64 + 104729).wrapping_mul(6364136223846793005)).wrapping_add(1442695040888963407);
+            let h1 =
+                ((i as u64).wrapping_mul(6364136223846793005)).wrapping_add(1442695040888963407);
+            let h2 = ((i as u64 + 7919).wrapping_mul(6364136223846793005))
+                .wrapping_add(1442695040888963407);
+            let h3 = ((i as u64 + 104729).wrapping_mul(6364136223846793005))
+                .wrapping_add(1442695040888963407);
             let r1 = (((h1 >> 16) & 0xFFFF) as f64 / 65535.0) - 0.5;
             let r2 = (((h2 >> 16) & 0xFFFF) as f64 / 65535.0) - 0.5;
             let r3 = (((h3 >> 16) & 0xFFFF) as f64 / 65535.0) - 0.5;
@@ -79,9 +82,12 @@ impl ParticleFilter {
         for p in &mut self.particles {
             let cos_t = p.pose.theta.cos();
             let sin_t = p.pose.theta.sin();
-            p.pose.x += (odom.dx * cos_t - odom.dy * sin_t) + self.motion_noise[0] * ((p.pose.x * 17.0).sin() * 0.1);
-            p.pose.y += (odom.dx * sin_t + odom.dy * cos_t) + self.motion_noise[1] * ((p.pose.y * 13.0).cos() * 0.1);
-            p.pose.theta += odom.dtheta + self.motion_noise[2] * ((p.pose.theta * 7.0).sin() * 0.05);
+            p.pose.x += (odom.dx * cos_t - odom.dy * sin_t)
+                + self.motion_noise[0] * ((p.pose.x * 17.0).sin() * 0.1);
+            p.pose.y += (odom.dx * sin_t + odom.dy * cos_t)
+                + self.motion_noise[1] * ((p.pose.y * 13.0).cos() * 0.1);
+            p.pose.theta +=
+                odom.dtheta + self.motion_noise[2] * ((p.pose.theta * 7.0).sin() * 0.05);
         }
     }
 
@@ -102,7 +108,9 @@ impl ParticleFilter {
     /// Low-variance resampling.
     pub fn resample(&mut self) {
         let n = self.particles.len();
-        if n == 0 { return; }
+        if n == 0 {
+            return;
+        }
 
         let mut new_particles = Vec::with_capacity(n);
         let step = 1.0 / n as f64;
@@ -144,7 +152,9 @@ impl ParticleFilter {
     /// Get effective sample size (ESS).
     pub fn effective_sample_size(&self) -> f64 {
         let sum_sq: f64 = self.particles.iter().map(|p| p.weight * p.weight).sum();
-        if sum_sq < 1e-12 { return 0.0; }
+        if sum_sq < 1e-12 {
+            return 0.0;
+        }
         1.0 / sum_sq
     }
 }
@@ -165,16 +175,27 @@ mod tests {
 
     #[test]
     fn test_motion_update() {
-        let mut pf = ParticleFilter::new_around_pose(50, Pose2D::new(5.0, 5.0, 0.0), [0.1, 0.1, 0.01]);
+        let mut pf =
+            ParticleFilter::new_around_pose(50, Pose2D::new(5.0, 5.0, 0.0), [0.1, 0.1, 0.01]);
         let x_before = pf.particles[0].pose.x;
-        pf.apply_motion(&Odometry { dx: 1.0, dy: 0.0, dtheta: 0.0 });
+        pf.apply_motion(&Odometry {
+            dx: 1.0,
+            dy: 0.0,
+            dtheta: 0.0,
+        });
         let x_after = pf.particles[0].pose.x;
-        assert!(x_after > x_before - 0.5, "x_before={}, x_after={}", x_before, x_after);
+        assert!(
+            x_after > x_before - 0.5,
+            "x_before={}, x_after={}",
+            x_before,
+            x_after
+        );
     }
 
     #[test]
     fn test_weight_update() {
-        let mut pf = ParticleFilter::new_around_pose(50, Pose2D::new(0.0, 0.0, 0.0), [5.0, 5.0, 0.5]);
+        let mut pf =
+            ParticleFilter::new_around_pose(50, Pose2D::new(0.0, 0.0, 0.0), [5.0, 5.0, 0.5]);
         pf.update_weights(&likelihood_near_origin);
         let total: f64 = pf.particles.iter().map(|p| p.weight).sum();
         assert!((total - 1.0).abs() < 0.01, "total={}", total);
@@ -182,7 +203,8 @@ mod tests {
 
     #[test]
     fn test_resampling() {
-        let mut pf = ParticleFilter::new_around_pose(50, Pose2D::new(0.0, 0.0, 0.0), [5.0, 5.0, 0.5]);
+        let mut pf =
+            ParticleFilter::new_around_pose(50, Pose2D::new(0.0, 0.0, 0.0), [5.0, 5.0, 0.5]);
         pf.update_weights(&likelihood_near_origin);
         pf.resample();
         assert_eq!(pf.particles.len(), 50);
@@ -190,7 +212,8 @@ mod tests {
 
     #[test]
     fn test_estimation() {
-        let mut pf = ParticleFilter::new_around_pose(100, Pose2D::new(1.0, 1.0, 0.0), [0.01, 0.01, 0.01]);
+        let mut pf =
+            ParticleFilter::new_around_pose(100, Pose2D::new(1.0, 1.0, 0.0), [0.01, 0.01, 0.01]);
         pf.update_weights(&likelihood_near_origin);
         let est = pf.estimate();
         // With spread around (1,1) and likelihood peaking at origin, weights may be small
@@ -208,7 +231,8 @@ mod tests {
 
     #[test]
     fn test_full_localization_cycle() {
-        let mut pf = ParticleFilter::new_around_pose(200, Pose2D::new(2.0, 2.0, 0.0), [1.0, 1.0, 0.1]);
+        let mut pf =
+            ParticleFilter::new_around_pose(200, Pose2D::new(2.0, 2.0, 0.0), [1.0, 1.0, 0.1]);
         let true_pose = Pose2D::new(2.0, 2.0, 0.0);
 
         let likelihood = |p: &Pose2D| -> f64 {
@@ -218,7 +242,11 @@ mod tests {
         };
 
         for _ in 0..5 {
-            pf.apply_motion(&Odometry { dx: 0.0, dy: 0.0, dtheta: 0.0 });
+            pf.apply_motion(&Odometry {
+                dx: 0.0,
+                dy: 0.0,
+                dtheta: 0.0,
+            });
             pf.update_weights(&likelihood);
             pf.resample();
         }

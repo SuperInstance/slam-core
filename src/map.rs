@@ -39,7 +39,9 @@ impl Map2D {
 
     /// Find all landmarks within a radius.
     pub fn landmarks_within(&self, x: f64, y: f64, radius: f64) -> Vec<usize> {
-        self.landmarks.iter().enumerate()
+        self.landmarks
+            .iter()
+            .enumerate()
             .filter(|(_, lm)| ((lm.x - x).powi(2) + (lm.y - y).powi(2)).sqrt() < radius)
             .map(|(i, _)| i)
             .collect()

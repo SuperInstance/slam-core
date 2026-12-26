@@ -12,7 +12,12 @@ pub struct Landmark {
 
 impl Landmark {
     pub fn new(x: f64, y: f64, descriptor: Vec<f64>) -> Self {
-        Self { id: None, x, y, descriptor }
+        Self {
+            id: None,
+            x,
+            y,
+            descriptor,
+        }
     }
 
     /// Euclidean distance to another landmark.
@@ -22,7 +27,9 @@ impl Landmark {
 
     /// Descriptor distance (Euclidean).
     pub fn descriptor_distance(&self, other: &Landmark) -> f64 {
-        self.descriptor.iter().zip(other.descriptor.iter())
+        self.descriptor
+            .iter()
+            .zip(other.descriptor.iter())
             .map(|(a, b)| (a - b).powi(2))
             .sum::<f64>()
             .sqrt()
@@ -175,17 +182,14 @@ mod tests {
 
     #[test]
     fn test_landmark_detection_from_scan() {
-        let landmarks = detect_landmarks_from_scan(0.0, 0.0, 0.0, &[
-            (5.0, 0.0), (3.0, 1.0), (10.0, 2.0),
-        ], 8.0);
+        let landmarks =
+            detect_landmarks_from_scan(0.0, 0.0, 0.0, &[(5.0, 0.0), (3.0, 1.0), (10.0, 2.0)], 8.0);
         assert_eq!(landmarks.len(), 2); // Only range < 8.0
     }
 
     #[test]
     fn test_landmark_position_accuracy() {
-        let landmarks = detect_landmarks_from_scan(0.0, 0.0, 0.0, &[
-            (5.0, 0.0),
-        ], 10.0);
+        let landmarks = detect_landmarks_from_scan(0.0, 0.0, 0.0, &[(5.0, 0.0)], 10.0);
         assert!((landmarks[0].x - 5.0).abs() < 1e-9);
         assert!((landmarks[0].y - 0.0).abs() < 1e-9);
     }

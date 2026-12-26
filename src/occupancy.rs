@@ -35,7 +35,8 @@ impl OccupancyGrid {
     pub fn update(&mut self, x: usize, y: usize, log_odds_update: f64) {
         if x < self.width && y < self.height {
             let idx = y * self.width + x;
-            self.log_odds[idx] = (self.log_odds[idx] + log_odds_update).clamp(self.log_min, self.log_max);
+            self.log_odds[idx] =
+                (self.log_odds[idx] + log_odds_update).clamp(self.log_min, self.log_max);
         }
     }
 
@@ -68,7 +69,10 @@ impl OccupancyGrid {
 
     /// Convert grid cell to world coordinates (center of cell).
     pub fn cell_to_world(&self, cx: usize, cy: usize) -> (f64, f64) {
-        ((cx as f64 + 0.5) * self.resolution, (cy as f64 + 0.5) * self.resolution)
+        (
+            (cx as f64 + 0.5) * self.resolution,
+            (cy as f64 + 0.5) * self.resolution,
+        )
     }
 
     /// Ray-cast from robot position to mark free cells along a beam, and the endpoint as occupied.
@@ -85,7 +89,9 @@ impl OccupancyGrid {
         loop {
             let ux = x as usize;
             let uy = y as usize;
-            if ux >= self.width || uy >= self.height { break; }
+            if ux >= self.width || uy >= self.height {
+                break;
+            }
 
             if ux == ex && uy == ey {
                 self.mark_occupied(ux, uy);
@@ -95,10 +101,18 @@ impl OccupancyGrid {
             }
 
             let e2 = 2 * err;
-            if e2 > -dy { err -= dy; x += sx; }
-            if e2 < dx { err += dx; y += sy; }
+            if e2 > -dy {
+                err -= dy;
+                x += sx;
+            }
+            if e2 < dx {
+                err += dx;
+                y += sy;
+            }
 
-            if x < 0 || y < 0 { break; }
+            if x < 0 || y < 0 {
+                break;
+            }
         }
     }
 
